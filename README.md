@@ -30,4 +30,5 @@
      - save
 - Authenticate
      - Go to External Credentials record, for the created Principal there is an action - Authenticate
-     - Authenticate via the browser
+     - Authenticate via the browser.
+- Create a permission set to assign the external credential/s to specific users.

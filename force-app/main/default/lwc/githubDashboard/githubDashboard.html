@@ -1,0 +1,116 @@
+<template>
+    <lightning-card title="GitHub Overview" icon-name="custom:custom18">
+        <div class="slds-card__body slds-card__body_inner slds-p-around_medium">
+
+            <!-- Loading Spinner State -->
+            <template if:false={hasData}>
+                <template if:false={error}>
+                    <div class="slds-is-relative slds-align_absolute-center" style="height: 10rem;">
+                        <lightning-spinner alternative-text="Loading GitHub Data..." size="medium"></lightning-spinner>
+                    </div>
+                </template>
+            </template>
+
+            <!-- Data Loaded State (GitHub Styled Dark-Mode Compatible) -->
+            <template if:true={userData}>
+                <!-- Profile Header -->
+                <div class="slds-grid slds-gutters slds-wrap slds-m-bottom_medium">
+                    <div class="slds-col slds-grow slds-align-middle">
+                        <h2 class="slds-text-heading_medium slds-text-color_default">
+                            <a href={userData.html_url} target="_blank" rel="noopener noreferrer" class="slds-text-link_reset slds-text-color_brand">{userData.name}</a>
+                        </h2>
+                        <p class="slds-text-body_regular slds-text-color_weak">@{userData.login}</p>
+                        <template if:true={userData.bio}>
+                            <p class="slds-text-body_small slds-m-top_xx-small slds-text-color_default">{userData.bio}</p>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- GitHub Stats Grid -->
+                <div class="slds-box slds-box_xx-small slds-theme_default" style="background-color: transparent; border-color: var(--slds-g-color-border-base-1, #c9c9c9);">
+                    <div class="slds-grid slds-wrap slds-text-align_center">
+
+                        <div class="slds-col slds-size_1-of-3 slds-p-around_small" style="border-right: 1px solid var(--slds-g-color-border-base-1, #e5e5e5);">
+                            <div class="slds-text-title slds-text-color_weak">Repositories</div>
+                            <div class="slds-text-heading_medium slds-text-color_default slds-m-top_xx-small"><strong>{userData.public_repos}</strong></div>
+                        </div>
+
+                        <div class="slds-col slds-size_1-of-3 slds-p-around_small" style="border-right: 1px solid var(--slds-g-color-border-base-1, #e5e5e5);">
+                            <div class="slds-text-title slds-text-color_weak">Followers</div>
+                            <div class="slds-text-heading_medium slds-text-color_default slds-m-top_xx-small"><strong>{userData.followers}</strong></div>
+                        </div>
+
+                        <div class="slds-col slds-size_1-of-3 slds-p-around_small">
+                            <div class="slds-text-title slds-text-color_weak">Following</div>
+                            <div class="slds-text-heading_medium slds-text-color_default slds-m-top_xx-small"><strong>{userData.following}</strong></div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Additional Metadata info (Location / Company) -->
+                <div class="slds-grid slds-wrap slds-gutters_small slds-m-top_medium slds-m-bottom_large slds-text-body_small slds-text-color_weak">
+                    <template if:true={userData.location}>
+                        <div class="slds-col slds-shrink slds-m-right_medium">
+                            <lightning-icon icon-name="utility:location" size="x-small" class="slds-m-right_xx-small"></lightning-icon>
+                            {userData.location}
+                        </div>
+                    </template>
+                    <template if:true={userData.company}>
+                        <div class="slds-col slds-shrink">
+                            <lightning-icon icon-name="utility:company" size="x-small" class="slds-m-right_xx-small"></lightning-icon>
+                            {userData.company}
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <!-- Repositories Section -->
+            <template if:true={repositories}>
+                <div class="slds-m-top_large">
+                    <h3 class="slds-text-heading_small slds-m-bottom_small slds-text-color_default"><strong>Recent Repositories</strong></h3>
+                    <div class="slds-grid slds-wrap slds-gutters_small">
+                        <template for:each={repositories} for:item="repo">
+                            <div key={repo.name} class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_small">
+                                <div class="slds-box slds-box_small slds-theme_default slds-card" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between; border-color: var(--slds-g-color-border-base-1, #c9c9c9);">
+                                    <div>
+                                        <div class="slds-grid slds-grid_align-spread slds-m-bottom_xx-small">
+                                            <a href={repo.html_url} target="_blank" rel="noopener noreferrer" class="slds-text-heading_small slds-text-link_reset slds-text-color_brand"><strong>{repo.name}</strong></a>
+                                            <span class="slds-badge">{repo.visibility}</span>
+                                        </div>
+                                        <template if:true={repo.description}>
+                                            <p class="slds-text-body_small slds-text-color_weak slds-m-bottom_small" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">{repo.description}</p>
+                                        </template>
+                                    </div>
+                                    <div class="slds-grid slds-wrap slds-gutters_x-small slds-text-body_x-small slds-text-color_weak slds-m-top_small">
+                                        <template if:true={repo.language}>
+                                            <div class="slds-col slds-shrink slds-m-right_small">
+                                                <span class="slds-badge slds-theme_light">{repo.language}</span>
+                                            </div>
+                                        </template>
+                                        <div class="slds-col slds-shrink slds-m-right_small slds-align-middle">
+                                            <lightning-icon icon-name="utility:rating" size="x-small" class="slds-m-right_xx-small"></lightning-icon>
+                                            {repo.stargazers_count}
+                                        </div>
+                                        <div class="slds-col slds-shrink slds-align-middle">
+                                            <lightning-icon icon-name="utility:share" size="x-small" class="slds-m-right_xx-small"></lightning-icon>
+                                            {repo.count}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Error State -->
+            <template if:true={error}>
+                <div class="slds-box slds-theme_error slds-text-align_center slds-m-top_medium">
+                    <p class="slds-text-color_inverse">Error loading GitHub data: {error}</p>
+                </div>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>
